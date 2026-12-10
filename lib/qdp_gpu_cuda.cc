@@ -555,10 +555,9 @@ namespace QDP {
 #ifdef QDP_THRUSTALIGN
     if (size == 0)
       *mem = nullptr;
-    CUresult ret;
     CudaCheckResult(cuCtxSetCurrent(cuContext));   
     CudaCheckResult(cudaMalloc(mem, size));
-    return ret == CUDA_SUCCESS;
+    return true;
 #else
     CUresult ret;
     ret = cuMemAlloc( (CUdeviceptr*)mem,size);
@@ -608,6 +607,9 @@ namespace QDP {
   
   void gpu_sync()
   {
+#ifdef QDP_THRUSTALIGN
+    CudaCheckResult(cuCtxSetCurrent(cuContext));
+#endif
     CUresult ret = cuCtxSynchronize();
     //CUresult ret = cuStreamSynchronize( 0 );
     CudaRes("cuCtxSynchronize",ret);
